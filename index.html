@@ -3,42 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>THE LINE: Bowery Street Simulator</title>
+    <title>The Bowery Line Simulator: 2,500 Feet of Regret</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Libre Franklin & Space Grotesk -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,300;0,700;0,900;1,400&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Space Grotesk', sans-serif;
-            background-color: #0f172a;
-            color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #07090e;
+            color: #f1f5f9;
             overflow-x: hidden;
         }
-        .franklin-title {
-            font-family: 'Libre Franklin', sans-serif;
-            font-weight: 900;
+        .font-mono-custom {
+            font-family: 'JetBrains Mono', monospace;
         }
-        @keyframes paperRise {
-            0% { transform: translateY(100%) scaleY(0.8); opacity: 0; }
-            60% { transform: translateY(-15px) scaleY(1.02); opacity: 1; }
-            80% { transform: translateY(8px) scaleY(0.98); }
-            100% { transform: translateY(0) scaleY(1); opacity: 1; }
-        }
-        .animate-paper-rise {
-            animation: paperRise 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-        @keyframes textFadeSlide {
-            0% { opacity: 0; transform: translateY(30px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-        .animate-text-in {
-            animation: textFadeSlide 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
-            opacity: 0;
-        }
-        /* Custom scrollbar for clean design */
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -46,338 +27,866 @@
             background: #090d16;
         }
         ::-webkit-scrollbar-thumb {
-            background: #334155;
+            background: #1e293b;
             border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-rose-500 selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
 
-    <!-- LANDING PAGE / INTRO -->
-    <div id="landing-page" class="relative w-full h-screen overflow-hidden bg-slate-900 flex flex-col justify-between items-center select-none">
-        <!-- Sky Background & Clouds -->
-        <div class="absolute inset-0 bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 z-0">
-            <div class="absolute top-12 left-1/4 w-64 h-12 bg-white/5 rounded-full blur-xl animate-pulse"></div>
-            <div class="absolute top-24 right-1/3 w-96 h-16 bg-white/5 rounded-full blur-xl"></div>
-        </div>
-
-        <!-- Center Typography -->
-        <div class="relative z-20 mt-20 md:mt-28 text-center px-4 max-w-4xl">
-            <h1 class="franklin-title text-5xl md:text-8xl tracking-tight text-white uppercase drop-shadow-2xl animate-text-in">
-                Welcome to NYC
-            </h1>
-            <p class="mt-4 text-lg md:text-xl text-slate-400 font-light tracking-wide animate-text-in" style="animation-delay: 0.6s;">
-                A satirical simulation of the most important 2,500 feet on Bowery Street.
-            </p>
-            <div class="mt-8 animate-text-in" style="animation-delay: 0.9s;">
-                <button onclick="startSimulation()" class="group relative inline-flex items-center gap-3 px-8 py-4 bg-rose-600 hover:bg-rose-500 text-white font-bold text-lg rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer">
-                    <span>GET IN LINE</span>
-                    <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </button>
+    <!-- Top Header Bar -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-slate-950/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between shadow-2xl">
+        <div class="flex items-center space-x-3">
+            <div class="bg-rose-600 text-white font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm tracking-wider uppercase shadow-lg flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-4 h-4"></i> Bowery & Delancey
+            </div>
+            <div>
+                <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white flex items-center gap-2">
+                    Limited Edition Matcha-Brick Pop-Up
+                </h1>
+                <p class="text-xs text-slate-400">Est. Wait: <span id="header-time" class="text-rose-400 font-bold">4h 45m</span></p>
             </div>
         </div>
-
-        <!-- Vox-style Paper Cutout Skyline rising from bottom -->
-        <div class="relative z-10 w-full h-72 md:h-96 flex items-end justify-center pointer-events-none overflow-hidden">
-            <!-- Building Layer Back -->
-            <div class="absolute bottom-0 w-full flex justify-between items-end px-4 opacity-40 translate-y-full animate-paper-rise" style="animation-delay: 0.2s;">
-                <div class="w-32 h-64 bg-slate-800 rounded-t-sm"></div>
-                <div class="w-40 h-80 bg-slate-800 rounded-t-md"></div>
-                <div class="w-24 h-72 bg-slate-800"></div>
-                <div class="w-48 h-96 bg-slate-800 rounded-t-lg"></div>
-                <div class="w-36 h-60 bg-slate-800"></div>
-            </div>
-            <!-- Building Layer Mid -->
-            <div class="absolute bottom-0 w-full flex justify-around items-end px-2 opacity-75 translate-y-full animate-paper-rise" style="animation-delay: 0.4s;">
-                <div class="w-28 h-48 bg-slate-700 rounded-t-sm shadow-2xl relative">
-                    <div class="absolute top-4 left-3 right-3 h-2 bg-slate-900/40"></div>
-                </div>
-                <div class="w-36 h-72 bg-slate-700 rounded-t-md shadow-2xl"></div>
-                <div class="w-20 h-56 bg-slate-700"></div>
-                <div class="w-44 h-84 bg-slate-700 rounded-t-lg shadow-2xl"></div>
-                <div class="w-32 h-64 bg-slate-700"></div>
-            </div>
-            <!-- Building Layer Front (Sharp Paper Cutout Silhouette) -->
-            <div class="absolute bottom-0 w-full flex justify-between items-end px-1 translate-y-full animate-paper-rise" style="animation-delay: 0.6s;">
-                <div class="w-24 h-40 bg-slate-950 border-t-2 border-rose-500/30"></div>
-                <div class="w-32 h-56 bg-slate-950 rounded-t-md"></div>
-                <div class="w-20 h-48 bg-slate-950"></div>
-                <div class="w-40 h-72 bg-slate-950 rounded-t-lg relative">
-                    <!-- Needle / Antenna -->
-                    <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-1 h-16 bg-slate-950"></div>
-                </div>
-                <div class="w-28 h-60 bg-slate-950"></div>
-                <div class="w-36 h-44 bg-slate-950 rounded-t-sm"></div>
-            </div>
-            <!-- Street Foreground Overlay -->
-            <div class="absolute bottom-0 w-full h-4 bg-slate-950 border-t border-slate-800 z-30"></div>
-        </div>
-    </div>
-
-
-    <!-- MAIN SIMULATION APP (Hidden Initially) -->
-    <div id="simulation-app" class="hidden min-h-screen flex flex-col bg-slate-950">
         
-        <!-- Sticky Top Header HUD -->
-        <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-4">
-                <span class="franklin-title text-xl text-rose-500 tracking-wider">BOWERY LINE SIMULATOR</span>
-                <span class="hidden md:inline-block px-3 py-1 bg-slate-800 text-xs font-semibold rounded-full text-slate-300" id="weather-badge">🌤️ Clear & 68°F</span>
-            </div>
-            <div class="flex items-center gap-6">
-                <div class="text-right">
-                    <div class="text-xs text-slate-400 font-semibold uppercase">Position</div>
-                    <div class="text-lg font-bold text-white"><span id="hud-feet">0</span> ft <span class="text-xs text-slate-400 font-normal">/ 2,500 ft</span></div>
+        <div class="flex items-center space-x-2 sm:space-x-3">
+            <!-- Mobile Toggle Buttons -->
+            <button onclick="toggleMobileSidebar('left')" class="lg:hidden p-2 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-xl border border-slate-800 text-xs flex items-center gap-1">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-rose-500"></i> Progress
+            </button>
+            <button onclick="toggleMobileSidebar('right')" class="lg:hidden p-2 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-xl border border-slate-800 text-xs flex items-center gap-1">
+                <i data-lucide="backpack" class="w-4 h-4 text-amber-500"></i> Survival Kit
+            </button>
+
+            <!-- Desktop Sound & Info -->
+            <button onclick="toggleSound()" class="p-2 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-xl transition border border-slate-800 hidden sm:block" title="Toggle Sound">
+                <i data-lucide="volume-2" class="w-4 h-4" id="sound-icon"></i>
+            </button>
+            <button onclick="openModal('info-modal')" class="p-2 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-xl transition border border-slate-800 hidden sm:block" title="About">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Application Grid Container (Strict 3 columns on desktop to prevent any overlapping) -->
+    <div class="w-full pt-20 grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_300px] xl:grid-cols-[320px_minmax(0,1fr)_340px] min-h-screen relative">
+        
+        <!-- LEFT SIDEBAR: Fixed Progress & HUD on desktop, sliding drawer on mobile -->
+        <aside id="left-sidebar" class="fixed lg:sticky top-20 left-0 bottom-0 z-40 w-72 lg:w-full h-[calc(100vh-5rem)] bg-slate-950/95 lg:bg-slate-950/40 backdrop-blur-md border-r border-slate-800/80 p-5 flex flex-col justify-between overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+            <div class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="activity" class="w-4 h-4 text-rose-500"></i> Queue Progress
+                    </h3>
+                    <button onclick="toggleMobileSidebar('left')" class="lg:hidden text-slate-400 hover:text-white">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
                 </div>
-                <button onclick="stepForward()" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold rounded-lg shadow-lg transition transform cursor-pointer">
-                    TAKE A STEP 👟
+
+                <!-- Progress Bar Card -->
+                <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-xl flex flex-col items-center">
+                    <div class="w-full flex justify-between text-[11px] text-slate-400 font-mono-custom mb-3 font-bold tracking-wider">
+                        <span>START (0FT)</span>
+                        <span>DOOR (2500FT)</span>
+                    </div>
+                    <div class="w-3 bg-slate-950 rounded-full h-64 relative overflow-hidden border border-slate-800 flex flex-col justify-end p-0.5">
+                        <div id="progress-fill" class="w-full bg-gradient-to-t from-rose-600 via-amber-500 to-emerald-400 transition-all duration-100 rounded-full" style="height: 0%;"></div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <div id="hud-feet" class="text-2xl font-black font-mono-custom text-white">0 ft</div>
+                        <div id="hud-milestone" class="text-xs text-rose-400 font-medium mt-1">Back of the Line</div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-xl space-y-3 text-xs">
+                    <div class="flex justify-between items-center text-slate-400 font-medium">
+                        <span>Current Vibe:</span>
+                        <span id="nav-persona" class="text-amber-400 font-bold">Desperate Hypebeast</span>
+                    </div>
+                    <div class="flex justify-between items-center text-slate-400 font-medium">
+                        <span>Battery Level:</span>
+                        <span id="battery-text" class="text-emerald-400 font-mono-custom font-bold">89%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-[11px] text-slate-500 text-center pt-4 border-t border-slate-900">
+                Bowery Line Simulator v2.4 <br>© 2026 NYC Regret Corp
+            </div>
+        </aside>
+
+        <!-- CENTER COLUMN: Scrollable track with milestone cards (Padded generously to guarantee separation) -->
+        <main class="w-full max-w-xl mx-auto px-4 py-8 flex flex-col items-center space-y-[480px] z-10 relative">
+            
+            <!-- 01: 0 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="0" data-index="1">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">0 ft • Delancey St Intersection</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🔌</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">The Back of the Line Next to a Buzzing Generator</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">You join the endless queue directly behind a massive diesel power generator supplying power to the influencer lighting rig.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(1, 'Asked the person behind you what this line is for. They didn’t know either.')" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold transition">
+                                Ask "Is this the queue?"
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 02: 80 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="80" data-index="2">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">80 ft • The Scaffolding Tunnel</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🧢</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Fake Supreme Brick Sticker Salesman</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A guy wearing a backwards cap tries to sell you an artisanal brick sticker for $50.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(2, 'Declined the brick sticker. He called you uncultured.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Decline & Ignore
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 03: 160 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="160" data-index="3">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">160 ft • The Bodega Outpost</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🐀</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Pizza Rat's Cousin Crossing the Sidewalk</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A legendary Manhattan subway rat drags an entire avocado toast slice across your sneakers.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(3, 'Saluted Pizza Rat. Felt a sudden wave of NYC civic pride (+5 Sanity).')" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-semibold transition">
+                                Salute the Rat
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 04: 240 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="240" data-index="4">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">240 ft • The VC Overheard Zone</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">💼</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Overheard Tech Pitch: AI Dogwalking DAO</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Two venture capitalists in Patagonia vests behind you are shouting about a seed round for smart-contract leashes.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(4, 'Considered dropping out of society and living in the woods (-10 Sanity).')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Put on Noise-Canceling AirPods
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 05: 320 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="320" data-index="5">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">320 ft • The Dumpster Runway</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">📸</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">TikTok Influencer Outfit Transition</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">An influencer blocks the entire line for 10 minutes to film a transition video right in front of a green commercial dumpster.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(5, 'Accidentally photobombed their TikTok. You might be viral now.')" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold transition">
+                                Walk Right Through Their Frame
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 06: 400 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="400" data-index="6">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">400 ft • The Dog Owner Standoff</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🐕</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">An Unruly Italian Greyhound in a Moncler Vest</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">The dog trembles aggressively and tries to chew on your shoelaces while the owner whispers positive affirmations.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(6, 'Pet the greyhound. It sneezed on your pants.')" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-semibold transition">
+                                Pet the Greyhound
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 07: 480 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="480" data-index="7">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">480 ft • The Weather Shift</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🌧️</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Sudden NYC Horizontal Sleet & Rain</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">The weather app's 0% chance of rain prediction instantly manifests as freezing sideways mist. Survival kit updated!</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="triggerRainEvent()" class="px-3.5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-semibold transition">
+                                Equip Umbrella from Survival Kit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 08: 560 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="560" data-index="8">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">560 ft • The Street Vendor Corner</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🥨</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">The $12 Halal Cart Pretzel Encounter</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A tourist asks the halal cart vendor if the pretzels are gluten-free and organic. The vendor stares blankly into the void.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(8, 'Bought a bottle of lukewarm Poland Spring water for $6.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Buy Overpriced Water
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 09: 640 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="640" data-index="9">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">640 ft • The Electric Scooter Menace</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🛴</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Delivery Driver on a Modded E-Scooter</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A delivery courier going 35mph silently buzzes past inches from your left ear while streaming soccer on his phone.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(9, 'Jumped backward in sheer panic. Adrenaline spiked.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Duck and Cover
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10: 720 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="720" data-index="10">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">720 ft • The Confused Tourist</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🗺️</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Lost Tourist Looking for the Subway</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A couple with giant Rimowa suitcases asks if this line goes to the Statue of Liberty or the Brooklyn Bridge.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(10, 'Told them this line leads straight to disappointment.')" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold transition">
+                                Warn Them Honestly
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 11: 800 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="800" data-index="11">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">800 ft • The Subculture Spot</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🎸</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Discussion on Obscure 90s Noise Rock</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Two people in vintage leather jackets debate whether an unreleased cassette from 1994 defines true Bowery authenticity.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(11, 'Nodded knowingly even though you only listen to Spotify pop hits.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Pretend to Understand
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12: 880 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="880" data-index="12">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">880 ft • The Phone Battery Scare</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🪫</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Your Phone Drops to 14% Battery</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Panic sets in. Without your phone, how will anyone know you stood in this line?</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(12, 'Enabled Low Power Mode and turned screen brightness to zero.')" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-semibold transition">
+                                Enable Low Power Mode
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 13: 960 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="960" data-index="13">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">960 ft • The Reseller Scalper</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🎟️</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Line Spot Scalper Offering Fast Pass</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A teenager holding four different iPhones offers to trade spots with you for $350 cash or Venmo.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(13, 'Refused the offer. Admired your own stubborn perseverance.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Decline & Judge Silently
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 14: 1040 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1040" data-index="14">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,040 ft • The Neighborhood Protest</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🪧</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Anti-Gentrification March Passing By</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A group of local activists chants slogans against pop-up hype culture right past your exact spot in line.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(14, 'Avoided eye contact and pretended to look deeply invested in an email.')" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold transition">
+                                Stare at Phone Awkwardly
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 15: 1120 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1120" data-index="15">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,120 ft • Halfway Milestone</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🏁</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Halfway Point: The Psychological Wall</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">You realize you have come too far to leave, but the finish line is still an eternity away.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(15, 'Took a deep breath and stretched your hamstrings (+10 Sanity).')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition">
+                                Do Hamstring Stretches
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 16: 1200 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1200" data-index="16">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,200 ft • The Fashionista Encounter</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🧥</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Street Style Photographer Snapshot</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A photographer with a massive telephoto lens takes 3 rapid photos of your outfit and walks away without saying a word.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(16, 'Wondered if you will appear on a bleak Japanese streetwear blog.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Strike a Vague Pose
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 17: 1280 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1280" data-index="17">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,280 ft • The Crypto Debate</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">📉</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Group Explaining NFT Utility to a Barista</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Someone nearby is passionately explaining how decentralized coffee beans will revolutionize global supply chains.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(17, 'Sighed profoundly. Regretted every life choice that led to this moment.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Tune Out Completely
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 18: 1360 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1360" data-index="18">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,360 ft • The Ambulance Siren</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🚑</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Blasting FDNY Ambulance Squeezing By</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">An ambulance navigates narrow Bowery traffic, forcing the entire line to press flat against the brick wall.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(18, 'Pressed flat against the brick wall like a cartoon character.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Flatten Against Wall
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 19: 1440 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1440" data-index="19">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,440 ft • The Matcha Aroma</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🍵</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">First Whiff of Ceremonial Grade Matcha</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">The wind shifts and carries a faint scent of steamed oat milk and roasted green tea. Hope rekindles briefly.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(19, 'Felt a surge of blind optimism (+15 Sanity).')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition">
+                                Inhale Deeply
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 20: 1520 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1520" data-index="20">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,520 ft • The Influencer Ambush</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🎙️</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Street Interviewer with Ring Light</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">"What do you do for a living and how much is your fit?" asks a creator holding a mic inches from your face.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(20, 'Said \'I am a Chief Vibes Officer\' and walked away fast.')" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold transition">
+                                Give Sarcastic Answer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 21: 1600 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1600" data-index="21">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,600 ft • The Celebrity Rumor</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🌟</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">False Rumor: Bella Hadid is Inside</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Someone 50 feet ahead shouts that a supermodel just walked into the pop-up, causing a chaotic surge forward.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(21, 'Surged forward with the crowd. It was just a delivery guy with Diet Coke.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Join the Surge
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 22: 1680 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1680" data-index="22">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,680 ft • The Pigeon Flock</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🕊️</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Aggressive Bowery Pigeon Swarm</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A flock of 40 fearless NYC pigeons swarms a spilled pastry crumb right between your feet.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(22, 'Stomped lightly to scatter the pigeons. They refused to move.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Shuffle Feet Carefully
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 23: 1760 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1760" data-index="23">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,760 ft • The Corporate Sponsor</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🥤</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Brand Internship Sampler Handout</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">An intern wearing a branded hoodie hands out tiny paper cups of lukewarm sparkling cascara tea.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(23, 'Drank the sparkling cascara. It tasted like carbonated swamp water.')" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-semibold transition">
+                                Accept Free Sample
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 24: 1840 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1840" data-index="24">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,840 ft • The Art Installation</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🖼️</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Passing an Empty Storefront Gallery</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A white gallery window displays a single discarded sneaker mounted on a velvet pedestal with a $12,000 price tag.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(24, 'Contemplated modern capitalism for 30 seconds.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Ponder Modern Art
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 25: 1920 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="1920" data-index="25">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">1,920 ft • The Audio Leak</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🎧</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Bleeding AirPods Max Audio Nearby</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Someone next to you is listening to a podcast about serial killers at maximum volume through mesh ear cups.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(25, 'Turned your own music up to drown them out.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Maximize Volume
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 26: 2000 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="2000" data-index="26">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">2,000 ft • The Velvet Rope Approach</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🛡️</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Encountering the Intimidating Bouncer</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">A 6-foot-4 security guard in all-black tactical gear stands before the velvet rope reviewing clipboards.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(26, 'Prepared your best polite smile and rehearsal speech.')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition">
+                                Practice Polite Smile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 27: 2080 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="2080" data-index="27">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">2,080 ft • The Guest List Check</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">📋</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">"Are You on the VIP List?"</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">The bouncer asks for your reservation QR code. Your hands tremble as you frantically search your email inbox.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(27, 'Found the email buried under 40 promotional newsletters just in time.')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition">
+                                Pull Up QR Code
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 28: 2160 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="2160" data-index="28">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">2,160 ft • The Bag Check</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🔍</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Security Bag Pat-Down & Inspection</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Security checks your pockets and confiscates your half-eaten granola bar because outside snacks aren't permitted.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(28, 'Watched them toss your granola bar into the trash with profound sorrow.')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition border border-slate-700">
+                                Surrender Granola Bar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 29: 2240 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-slate-800 p-6 rounded-3xl shadow-2xl relative" data-feet="2240" data-index="29">
+                <div class="absolute -top-3 left-6 bg-slate-800 text-slate-300 text-xs font-mono-custom px-3 py-1 rounded-full border border-slate-700">2,240 ft • The Final Corridor</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-slate-800/80 rounded-2xl">🚪</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">The Heavy Black Velvet Curtains</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">You stand directly before the heavy soundproof curtains hiding the pop-up interior. Thumping bass vibrates through the floorboards.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="interactMilestone(29, 'Took one final deep breath before crossing the threshold.')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition">
+                                Prepare for Glory
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 30: 2500 ft -->
+            <div class="milestone-card w-full bg-slate-900/95 backdrop-blur-md border border-emerald-600/50 p-6 rounded-3xl shadow-2xl relative" data-feet="2500" data-index="30">
+                <div class="absolute -top-3 left-6 bg-emerald-600 text-white text-xs font-mono-custom px-3 py-1 rounded-full border border-emerald-500">2,500 ft • THE FINISH LINE</div>
+                <div class="mt-2 flex items-start gap-4">
+                    <div class="text-3xl p-3 bg-emerald-950/50 rounded-2xl border border-emerald-500/30">🏆</div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Victory! You Made It Inside</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">You receive a single lukewarm matcha cookie in a branded velvet pouch that cost $34. It tastes remarkably like cardboard.</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="openModal('victory-modal')" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-emerald-600/30">
+                                Claim Instagram Story Trophy 📸
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- RIGHT SIDEBAR: Fixed Line Survival Kit on desktop, sliding drawer on mobile -->
+        <aside id="right-sidebar" class="fixed lg:sticky top-20 right-0 bottom-0 z-40 w-80 lg:w-full h-[calc(100vh-5rem)] bg-slate-950/95 lg:bg-slate-950/40 backdrop-blur-md border-l border-slate-800/80 p-5 flex flex-col justify-between overflow-y-auto transform translate-x-full lg:translate-x-0 transition-transform duration-300">
+            <div class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="backpack" class="w-4 h-4 text-amber-500"></i> Line Survival Kit
+                    </h3>
+                    <button onclick="toggleMobileSidebar('right')" class="lg:hidden text-slate-400 hover:text-white">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Posture Selector Card -->
+                <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-xl space-y-2">
+                    <div class="text-xs text-slate-400 font-semibold flex justify-between">
+                        <span>Current Posture:</span>
+                        <span id="stance-label" class="text-amber-400 font-bold">Shifting Weight</span>
+                    </div>
+                    <button onclick="cycleStance()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-medium transition flex items-center justify-center gap-1.5 border border-slate-700">
+                        <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Change Stance
+                    </button>
+                </div>
+
+                <!-- Weather Gear (Umbrella Picker) -->
+                <div id="umbrella-box" class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-xl space-y-2.5 hidden">
+                    <div class="text-xs text-slate-400 font-semibold flex justify-between">
+                        <span>Weather Gear:</span>
+                        <span id="umbrella-label" class="text-cyan-400 font-bold">None</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="setUmbrella('Neon Pink', 'bg-pink-500')" class="px-2 py-1.5 bg-pink-950 hover:bg-pink-900 border border-pink-700 rounded-lg text-[11px] text-pink-300 font-medium">Pink</button>
+                        <button onclick="setUmbrella('Clear Plastic', 'bg-slate-700')" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-[11px] text-slate-200 font-medium">Clear</button>
+                        <button onclick="setUmbrella('Broken Ribs', 'bg-red-950')" class="px-2 py-1.5 bg-red-950 hover:bg-red-900 border border-red-800 rounded-lg text-[11px] text-red-300 font-medium">Broken</button>
+                    </div>
+                </div>
+
+                <!-- Sanity Meter -->
+                <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-xl space-y-2">
+                    <div class="text-xs text-slate-400 font-semibold flex justify-between">
+                        <span>Sanity Level:</span>
+                        <span id="sanity-text" class="text-emerald-400 font-mono-custom font-bold">100%</span>
+                    </div>
+                    <div class="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800">
+                        <div id="sanity-bar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center pt-4 border-t border-slate-900 text-xs text-slate-400 italic">
+                "Patience is just a lack of better options."
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Toast Notification Box -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center space-x-3 transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+        <i data-lucide="bell" class="w-5 h-5 text-rose-500"></i>
+        <span id="toast-message" class="text-xs font-medium">Notification message</span>
+    </div>
+
+    <!-- Info / About Modal -->
+    <div id="info-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 max-w-md w-full p-6 rounded-3xl shadow-2xl relative">
+            <button onclick="closeModal('info-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="text-base sm:text-lg font-bold text-white mb-2 flex items-center gap-2">
+                <i data-lucide="info" class="w-5 h-5 text-rose-500"></i> About The Bowery Line Simulator
+            </h3>
+            <p class="text-xs text-slate-300 leading-relaxed space-y-2">
+                Inspired by Neal.fun’s legendary space elevator vertical scroll experience, this simulator captures the quintessential NYC ritual: waiting hours on Bowery Street for something entirely mediocre. Featuring 30+ sequential satirical milestones, dynamic weather, sanity meters, and posture adjustments.
+            </p>
+            <div class="mt-5 pt-4 border-t border-slate-800 flex justify-end">
+                <button onclick="closeModal('info-modal')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-medium transition">
+                    Back to the Queue
                 </button>
             </div>
-        </header>
-
-        <!-- True 3-Column CSS Grid Layout (Eliminates All Overlaps) -->
-        <div class="flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_300px] gap-6 p-6 items-start">
-            
-            <!-- LEFT COLUMN: Progress & Status -->
-            <aside class="hidden lg:block sticky top-24 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-6">
-                <div>
-                    <h3 class="font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">Line Progression</h3>
-                    <div class="w-full bg-slate-800 h-4 rounded-full overflow-hidden p-0.5 border border-slate-700">
-                        <div id="progress-bar-fill" class="bg-gradient-to-r from-rose-600 to-amber-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                    <div class="flex justify-between text-xs text-slate-400 mt-2 font-medium">
-                        <span>Back of Block</span>
-                        <span id="progress-percent">0%</span>
-                        <span>The Velvet Rope</span>
-                    </div>
-                </div>
-
-                <hr class="border-slate-800">
-
-                <div class="space-y-3">
-                    <h4 class="font-bold text-sm uppercase tracking-wider text-slate-400">Vitals</h4>
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-slate-300">Sanity Index</span>
-                        <span id="sanity-stat" class="font-bold text-emerald-400">100%</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-slate-300">Phone Battery</span>
-                        <span id="battery-stat" class="font-bold text-cyan-400">89%</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-slate-300">Blister Level</span>
-                        <span id="blister-stat" class="font-bold text-amber-400">Mild</span>
-                    </div>
-                </div>
-
-                <hr class="border-slate-800">
-
-                <div>
-                    <h4 class="font-bold text-sm uppercase tracking-wider text-slate-400 mb-2">Current Posture</h4>
-                    <p id="current-posture-display" class="text-sm font-semibold text-rose-400 bg-rose-950/40 border border-rose-900/50 p-2.5 rounded-lg">Normal Standing (Shifting Weight)</p>
-                </div>
-            </aside>
-
-            <!-- CENTRAL COLUMN: Milestones Stream -->
-            <main class="w-full max-w-2xl mx-auto space-y-[480px] pb-48 pt-12" id="milestones-container">
-                <!-- Milestones will be dynamically injected here -->
-            </main>
-
-            <!-- RIGHT COLUMN: Survival Kit & Controls -->
-            <aside class="hidden lg:block sticky top-24 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-6">
-                <div>
-                    <h3 class="font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">Line Survival Kit</h3>
-                    <div class="space-y-3">
-                        <button onclick="changePosture('dead')" class="w-full text-left px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-xl border border-slate-700 transition flex items-center justify-between cursor-pointer">
-                            <span>💀 Dead Feet Stance</span>
-                            <span class="text-slate-400">Sanity +5</span>
-                        </button>
-                        <button onclick="changePosture('lean')" class="w-full text-left px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-xl border border-slate-700 transition flex items-center justify-between cursor-pointer">
-                            <span>🧱 Scaffolding Lean</span>
-                            <span class="text-slate-400">Energy +10</span>
-                        </button>
-                        <button onclick="changePosture('squat')" class="w-full text-left px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-xl border border-slate-700 transition flex items-center justify-between cursor-pointer">
-                            <span>🧎 Deep Street Squat</span>
-                            <span class="text-slate-400">Blister -15%</span>
-                        </button>
-                    </div>
-                </div>
-
-                <hr class="border-slate-800">
-
-                <div>
-                    <h4 class="font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">Weather Gear</h4>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button onclick="equipUmbrella('black')" class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-center text-xs font-semibold border border-slate-700 cursor-pointer">☂️ Black</button>
-                        <button onclick="equipUmbrella('clear')" class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-center text-xs font-semibold border border-slate-700 cursor-pointer">🌂 Clear</button>
-                        <button onclick="equipUmbrella('broken')" class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-center text-xs font-semibold border border-slate-700 cursor-pointer">⚡ Broken</button>
-                    </div>
-                    <p id="gear-status" class="text-xs text-slate-400 mt-2">Equipped: None</p>
-                </div>
-
-                <hr class="border-slate-800">
-
-                <div>
-                    <h4 class="font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">Line Psychology</h4>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        "You aren't just waiting for a $9 cronut. You are performing moral superiority in front of strangers on Bowery."
-                    </p>
-                </div>
-            </aside>
-
         </div>
     </div>
 
-    <!-- VICTORY MODAL -->
-    <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 max-w-lg w-full text-center shadow-2xl space-y-6">
-            <div class="w-20 h-20 bg-rose-600/20 text-rose-500 rounded-full flex items-center justify-center mx-auto text-4xl">🎉</div>
-            <h2 class="franklin-title text-3xl text-white">YOU MADE IT TO THE FRONT!</h2>
-            <p class="text-slate-300 text-sm leading-relaxed">
-                After 2,500 feet, 3 existential crises, and an overpriced matcha latte, you reached the velvet rope. The bouncer looked at your sneakers, sighed, and handed you a lukewarm vegan cookie. It was totally worth it.
-            </p>
-            <button onclick="location.reload()" class="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl shadow-lg transition cursor-pointer">
-                JOIN ANOTHER STUPID LINE 🔄
+    <!-- Victory Modal -->
+    <div id="victory-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-emerald-500/50 max-w-md w-full p-6 rounded-3xl shadow-2xl text-center relative">
+            <div class="w-16 h-16 bg-emerald-600/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/40 text-2xl">
+                🏆
+            </div>
+            <h3 class="text-xl font-black text-white mb-1">Queue Conqueror</h3>
+            <p class="text-xs text-slate-300 mb-4">You successfully wasted 4.5 hours of your mortal existence on Bowery Street.</p>
+            <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 mb-6 text-left text-xs space-y-2 font-mono-custom">
+                <div class="flex justify-between text-slate-400"><span>Total Distance:</span> <span class="text-white">2,500 ft</span></div>
+                <div class="flex justify-between text-slate-400"><span>Milestones Cleared:</span> <span class="text-emerald-400">30 / 30</span></div>
+                <div class="flex justify-between text-slate-400"><span>Final Sanity:</span> <span id="victory-sanity" class="text-amber-400">74%</span></div>
+                <div class="flex justify-between text-slate-400"><span>Acquired Prize:</span> <span class="text-emerald-400">Lukewarm Cookie</span></div>
+            </div>
+            <button onclick="location.reload()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-emerald-600/30">
+                Stand in Line Again (Relapse)
             </button>
         </div>
     </div>
 
-    <!-- JAVASCRIPT SIMULATION LOGIC -->
     <script>
-        const eventsData = [
-            { feet: 0, title: "The Back of the Block", desc: "You join the end of the line behind three guys wearing identicalarcteryx shell jackets arguing about NFT liquidity.", choice: "Ask what they're waiting for", effect: "They look at you with deep pity." },
-            { feet: 80, title: "The Trash Can Obstacle", desc: "You have to squeeze past a overflowing NYC public trash bag leaking mysterious pink juice onto the sidewalk.", choice: "Tip-toe carefully", effect: "Saved your shoes, lost 2 seconds of dignity." },
-            { feet: 160, title: "The TikTok Interviewer", desc: "A ring-light tripod blocks the entire pavement. An enthusiastic creator shoves a mic in your face: 'Quick question: What's your net worth and body count?'", choice: "Stare blankly into the lens", effect: "Viral video potential: High. Social anxiety: Maxed." },
-            { feet: 240, title: "The Bodega Cat Encounter", desc: "A magnificent orange tabby cat is asleep on top of a Doritos display right in the line path. Everyone refuses to disturb him.", choice: "Pet the sovereign ruler", effect: "Sanity +15 restored instantly." },
-            { feet: 320, title: "The Fast-Pass Betrayal", desc: "A group of influencers casually walks past the entire queue, claiming they 'know the owner's cousin's dog walker.'", choice: "Passive-aggressive sigh", effect: "Blood pressure spikes by 20%." },
-            { feet: 400, title: "The Stroller Paradox", desc: "An aggressive parent navigates a $2,400 Uppababy stroller through the narrow gap between you and a streetlight with military precision.", choice: "Suck in your stomach", effect: "Fabric scraped against rusted scaffolding." },
-            { feet: 480, title: "Sudden Sleet Storm", desc: "Without warning, heavy NYC grey mist turns into aggressive sideways drizzle. Your umbrella is currently at home.", choice: "Accept your damp fate", effect: "Hair volume reduced by 80%." },
-            { feet: 560, title: "The Scooter Menace", desc: "An unlicensed delivery moped abruptly uses the sidewalk as a highway, missing your left sneaker by precisely two millimeters.", choice: "Yell 'Hey! I'm walkin' here!'", effect: "Authentic NYC experience unlocked." },
-            { feet: 640, title: "The Vegan Bakery Aroma", desc: "You pass a bakery vent pumping out warm sourdough smells. You realize you haven't eaten since yesterday's iced coffee.", choice: "Inner stomach growl", effect: "Battery level drops due to hanger." },
-            { feet: 720, title: "The Crypto Bro Debate", desc: "The guy behind you is on speakerphone explaining why web3 decentralized governance will fix street parking in Soho.", choice: "Put in noise-canceling earbuds", effect: "Sanity preserved." },
-            { feet: 800, title: "The Mysterious Construction Scaffolding", desc: "You enter the green wooden tunnel of acoustic dread. Pigeons loom above with malevolent intent.", choice: "Duck your head", effect: "Near miss with avian disaster." },
-            { feet: 880, title: "The Street Musician Audition", desc: "A bucket drummer sets up right beside the line, hitting a five-gallon plastic drum with surgical fury.", choice: "Nod to the beat", effect: "Tinnitus acquired." },
-            { feet: 960, title: "The Missing Charger Panic", desc: "You check your phone and notice battery is at 14%. You consider leaving the line right here and now.", choice: "Enable Ultra Power Saving Mode", effect: "Saved from modern disconnection." },
-            { feet: 1040, title: "The Cinematic Dog", desc: "Someone's emotional support standard poodle wearing a custom moncler puffer coat stops to sniff your ankles.", choice: "Bow down to royalty", effect: "Instant serotonin boost." },
-            { feet: 1120, title: "The Subway Grate Steam Blast", desc: "A sudden geyser of warm, fermented subway air billows up from beneath your feet carrying the scent of roasted peanuts and despair.", choice: "Warm up your hands", effect: "Temporary comfort." },
-            { feet: 1200, title: "Halfway Mark Reality Check", desc: "You look at Google Maps. You have advanced precisely 0.2 miles in 95 minutes.", choice: "Question your life choices", effect: "Philosophical breakthrough." },
-            { feet: 1280, title: "The Tourist Map Trap", desc: "A family of four holding a laminated paper map stops dead in the center of the queue to discuss Italian restaurant options.", choice: "Gently nudge them forward", effect: "Diplomatic relations strained." },
-            { feet: 1360, title: "The Street Evangelist", desc: "A man with a megaphonic loudspeaker warns everyone in line that pop-up pop-tarts are a modern sign of the apocalypse.", choice: "Nod in agreement", effect: "Spiritual alignment achieved." },
-            { feet: 1440, title: "The Dropped Airpod Crisis", desc: "Your right Airpod slips out of your ear, bounces off a metal grate, and falls directly into the subterranean depths.", choice: "Say goodbye to old friend", effect: "Financial loss recorded." },
-            { feet: 1520, title: "The Fashion Scout", desc: "A stern person in all-black Yohji Yamamoto attire stares intensely at your sneakers, takes notes on a clipboard, and walks away.", choice: "Wonder if you look cool", effect: "Insecurity unlocked." },
-            { feet: 1600, title: "The Smoke Cloud", desc: "Someone three spots ahead lights up a mysterious herbal cigarette that smells overwhelmingly like burnt lawn clippings.", choice: "Hold breath for 45 seconds", effect: "Lung capacity tested." },
-            { feet: 1760, title: "The Unbothered Pigeon", desc: "A fat NYC pigeon stands directly in the center of the walking path refusing to break eye contact with you.", choice: "Walk around the king", effect: "Pigeon wins." },
-            { feet: 1840, title: "The Overheard Breakup", desc: "A couple further up the line is having a screaming match about who forgot to pack the portable charger before leaving DUMBO.", choice: "Listen eagerly without breaking stride", effect: "Free entertainment." },
-            { feet: 1920, title: "The Fake Luxury Bag Vendor", desc: "A gentleman gracefully unfolds a blanket displaying 47 suspiciously inexpensive Louis Vuitton wallets.", choice: "Inspect the stitching", effect: "Impressed by hustle." },
-            { feet: 2000, title: "The Final Stretch Signage", desc: "A handwritten cardboard sign appears: 'Only 500 feet left! Do not give up now! Free water inside (just kidding).'", choice: "Laugh through the pain", effect: "Resolve strengthened." },
-            { feet: 2080, title: "The Security Guard Stare", desc: "You catch the eye of the towering bouncer standing by the velvet rope. He evaluates your soul.", choice: "Maintain stoic eye contact", effect: "Dominance asserted." },
-            { feet: 2160, title: "The Instagram Photoshoot", desc: "Two influencers stop right at the entrance threshold to record a 12-part TikTok transition video.", choice: "Photobomb subtly", effect: "Revenge achieved." },
-            { feet: 2240, title: "The Menu Board Reveal", desc: "You can finally read the menu prices. A single artisanal matcha croissant is $22.", choice: "Commit regardless", effect: "Financial ruin accepted." },
-            { feet: 2320, title: "The Velvet Rope Resistance", desc: "You are one person away from glory. The air smells like butter and exclusivity.", choice: "Straighten jacket collar", effect: "Prepared for greatness." },
-            { feet: 2500, title: "The Promised Land", desc: "You have arrived at the front of the Bowery line.", choice: "Claim your lukewarm cookie", effect: "Victory!" }
-        ];
+        // Initialize Lucide icons
+        lucide.createIcons();
 
+        // Game State
         let currentFeet = 0;
+        let maxFeet = 2500;
         let sanity = 100;
         let battery = 89;
-        let currentPosture = "Normal Standing";
+        let soundEnabled = true;
+        let hasUmbrella = false;
+        let stances = ["Shifting Weight", "Leaning on Scaffold", "Dead Feet Mode", "Single Leg Flamingo"];
+        let currentStanceIndex = 0;
 
-        function startSimulation() {
-            document.getElementById('landing-page').classList.add('hidden');
-            document.getElementById('simulation-app').classList.remove('hidden');
-            renderMilestones();
-            updateHUD();
+        // Web Audio API Sound Synthesizer
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
         }
 
-        function renderMilestones() {
-            const container = document.getElementById('milestones-container');
-            container.innerHTML = '';
-
-            eventsData.forEach((ev, idx) => {
-                const card = document.createElement('div');
-                card.className = `relative bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-2xl backdrop-blur-sm transition-all duration-500`;
-                card.innerHTML = `
-                    <div class="absolute -top-4 left-6 px-3 py-1 bg-rose-600 text-white text-xs font-bold rounded-full uppercase tracking-wider shadow">
-                        ${ev.feet} Feet • Milestone ${idx + 1}
-                    </div>
-                    <h3 class="text-xl font-bold text-white mt-2 mb-2">${ev.title}</h3>
-                    <p class="text-slate-300 text-sm leading-relaxed mb-4">${ev.desc}</p>
-                    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
-                        <span class="text-xs font-semibold text-rose-400">⚡ Effect: ${ev.effect}</span>
-                        <button onclick="advanceTo(${ev.feet})" class="px-4 py-2 bg-slate-800 hover:bg-rose-600 text-xs font-bold text-white rounded-lg transition cursor-pointer">
-                            ${ev.choice}
-                        </button>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
+        function playBeep(freq = 440, type = 'sine', duration = 0.08) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if(audioCtx.state === 'suspended') audioCtx.resume();
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
         }
 
-        function stepForward() {
-            if (currentFeet < 2500) {
-                currentFeet = Math.min(2500, currentFeet + 100);
-                battery = Math.max(5, battery - 2);
-                updateHUD();
-                
-                // Scroll smoothly to approximate position
-                window.scrollBy({ top: 350, behavior: 'smooth' });
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+            lucide.createIcons();
+            showToast(soundEnabled ? "Sound effects enabled" : "Sound muted");
+        }
 
-                if (currentFeet >= 2500) {
-                    setTimeout(() => {
-                        document.getElementById('victory-modal').classList.remove('hidden');
-                    }, 600);
+        // Mobile Sidebar Drawers Toggle
+        function toggleMobileSidebar(side) {
+            const sidebar = document.getElementById(side === 'left' ? 'left-sidebar' : 'right-sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+            sidebar.classList.toggle('translate-x-full');
+            playBeep(400, 'triangle', 0.08);
+        }
+
+        // Scroll Event Listener mapping scroll position to feet progress
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            if (docHeight <= 0) return;
+            const scrollPercent = Math.min(1, Math.max(0, scrollTop / docHeight));
+            
+            currentFeet = Math.floor(scrollPercent * maxFeet);
+            
+            // Update HUD
+            document.getElementById('hud-feet').innerText = currentFeet.toLocaleString() + ' ft';
+            const progressFill = document.getElementById('progress-fill');
+            progressFill.style.height = (scrollPercent * 100) + '%';
+
+            updateActiveMilestone(currentFeet);
+        });
+
+        function updateActiveMilestone(feet) {
+            const milestones = document.querySelectorAll('.milestone-card');
+            let activeText = "Back of the Line";
+            milestones.forEach(m => {
+                const mFeet = parseInt(m.getAttribute('data-feet'));
+                if (feet >= mFeet) {
+                    const title = m.querySelector('h2').innerText;
+                    activeText = title;
                 }
-            }
+            });
+            document.getElementById('hud-milestone').innerText = activeText;
         }
 
-        function advanceTo(targetFeet) {
-            currentFeet = targetFeet;
-            updateHUD();
-            if (currentFeet >= 2500) {
-                setTimeout(() => {
-                    document.getElementById('victory-modal').classList.remove('hidden');
-                }, 500);
-            }
+        // Stance Cycler
+        function cycleStance() {
+            currentStanceIndex = (currentStanceIndex + 1) % stances.length;
+            document.getElementById('stance-label').innerText = stances[currentStanceIndex];
+            playBeep(550, 'triangle', 0.1);
+            showToast("Shifted posture to: " + stances[currentStanceIndex]);
         }
 
-        function updateHUD() {
-            document.getElementById('hud-feet').innerText = currentFeet;
-            const pct = Math.round((currentFeet / 2500) * 100);
-            document.getElementById('progress-bar-fill').style.width = pct + '%';
-            document.getElementById('progress-percent').innerText = pct + '%';
-            document.getElementById('sanity-stat').innerText = sanity + '%';
-            document.getElementById('battery-stat').innerText = battery + '%';
-            document.getElementById('current-posture-display').innerText = currentPosture;
+        // Milestone interaction helper
+        function interactMilestone(id, message) {
+            playBeep(700, 'sine', 0.1);
+            showToast(message);
+            sanity = Math.min(100, sanity + 3);
+            updateSanity();
         }
 
-        function changePosture(type) {
-            if (type === 'dead') {
-                currentPosture = "💀 Dead Feet Stance";
-                sanity = Math.min(100, sanity + 10);
-            } else if (type === 'lean') {
-                currentPosture = "🧱 Scaffolding Lean";
-                sanity = Math.min(100, sanity + 5);
-            } else if (type === 'squat') {
-                currentPosture = "🧎 Deep Street Squat";
-                sanity = Math.min(100, sanity + 15);
-            }
-            updateHUD();
+        function triggerRainEvent() {
+            hasUmbrella = true;
+            document.getElementById('umbrella-box').classList.remove('hidden');
+            document.getElementById('umbrella-label').innerText = "Equipped";
+            playBeep(300, 'sawtooth', 0.2);
+            showToast("🌧️ Weather gear unlocked in survival kit!");
         }
 
-        function equipUmbrella(type) {
-            const status = document.getElementById('gear-status');
-            const weather = document.getElementById('weather-badge');
-            if (type === 'black') {
-                status.innerText = "Equipped: Corporate Black Umbrella";
-                weather.innerText = "🌧️ Heavy Sleet & Rain";
-            } else if (type === 'clear') {
-                status.innerText = "Equipped: Aesthetic Clear Bubble Umbrella";
-                weather.innerText = "🌧️ Instagram Sleet";
-            } else if (type === 'broken') {
-                status.innerText = "Equipped: Wind-Destroyed Skeletal Umbrella";
-                weather.innerText = "⚡ Severe Storm Mode";
-            }
+        function setUmbrella(name, colorClass) {
+            document.getElementById('umbrella-label').innerText = name;
+            playBeep(800, 'sine', 0.1);
+            showToast("Switched umbrella to: " + name);
         }
+
+        function updateSanity() {
+            document.getElementById('sanity-text').innerText = sanity + '%';
+            document.getElementById('sanity-bar').style.width = sanity + '%';
+            document.getElementById('victory-sanity').innerText = sanity + '%';
+        }
+
+        // Toast Notification Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+            }, 3500);
+        }
+
+        // Modal Helpers
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            playBeep(880, 'sine', 0.15);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // Passive battery and sanity drain simulation
+        setInterval(() => {
+            if (battery > 1 && Math.random() > 0.7) {
+                battery -= 1;
+                document.getElementById('battery-text').innerText = battery + '%';
+            }
+            if (sanity > 10 && Math.random() > 0.8) {
+                sanity -= 1;
+                updateSanity();
+            }
+        }, 10000);
     </script>
 </body>
 </html>
