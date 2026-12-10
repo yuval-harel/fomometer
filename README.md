@@ -4,6 +4,8 @@ A single-page interactive web piece about New York's "city that never sleeps" fe
 
 **Live site:** https://yuval-harel.github.io/fomometer/
 
+**Documentation:** https://yuval-harel.github.io/fomometer/documentation.html (every feature, animation, hover state and the version history, with screenshots and clips)
+
 ## How it's built
 - One self-contained file: `index.html` (HTML, CSS and JavaScript, no build step).
 - The neon glow is rendered with WebGL bloom.
